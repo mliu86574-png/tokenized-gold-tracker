@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29 08:54",
+  "updated": "2026-11-30 09:59",
   "sources": [
     {
       "source": "CoinGecko",
@@ -11,7 +11,7 @@
       "source": "CoinGecko",
       "item": "history",
       "ok": true,
-      "last": "2026-11-29"
+      "last": "2026-11-30"
     },
     {
       "source": "DefiLlama",
@@ -185,7 +185,7 @@
       "source": "CoinGecko",
       "item": "BTC-USD",
       "ok": true,
-      "last": "2026-11-29"
+      "last": "2026-11-30"
     },
     {
       "source": "US Treasury",
