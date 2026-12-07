@@ -42,6 +42,8 @@ def factor_reading(f: dict, levels: dict) -> tuple[str, str]:
     if k == "inflation":
         lv = levels.get("T10YIE")
         return (f"{_n(lv)}%, {_bp(r)} in 30 days", f"{_n(lv)}%，30 天 {_bp(r)}")
+    if k == "risk" and f.get("vix_only"):
+        return (f"VIX {r:.1f} (HY spread not available)", f"VIX {r:.1f}（高收益债利差暂缺）")
     if k == "risk":
         vix = "n/a" if e is None else f"{e:.1f}"
         return (f"HY spread {_bp(r)} in 30 days, VIX {vix}", f"高收益利差 30 天 {_bp(r)}，VIX {vix}")
@@ -107,10 +109,18 @@ def macro_summary(rows: dict, fomc: dict | None) -> tuple[str, str]:
     if curve is not None:
         en.append(f"The 10Y–2Y curve is {'positive' if curve >= 0 else 'inverted'} at {curve * 100:+.0f} bp.")
         zh.append(f"10年-2年利差为 {curve * 100:+.0f} bp（{'正斜率' if curve >= 0 else '倒挂'}）。")
-    en.append(f"Fed funds target upper bound {_n(v('DFEDTARU'))}%; CPI {_n(v('CPIAUCSL'), 1)}% y/y, "
-              f"core PCE {_n(v('PCEPILFE'), 1)}% y/y, unemployment {_n(v('UNRATE'), 1)}%.")
-    zh.append(f"联邦基金目标利率上限 {_n(v('DFEDTARU'))}%；CPI 同比 {_n(v('CPIAUCSL'), 1)}%，"
-              f"核心 PCE 同比 {_n(v('PCEPILFE'), 1)}%，失业率 {_n(v('UNRATE'), 1)}%。")
+    # a series the data runner could not fetch is left out of the sentence rather than shown as "n/a"
+    parts = [(i, en_, zh_, dp) for i, en_, zh_, dp in (
+        ("DFEDTARU", "Fed funds target upper bound {}%", "联邦基金目标利率上限 {}%", 2),
+        ("CPIAUCSL", "CPI {}% y/y", "CPI 同比 {}%", 1),
+        ("PCEPILFE", "core PCE {}% y/y", "核心 PCE 同比 {}%", 1),
+        ("UNRATE", "unemployment {}%", "失业率 {}%", 1)) if v(i) is not None]
+    if parts:
+        en_bits = [e_.format(_n(v(i), dp)) for i, e_, _, dp in parts]
+        zh_bits = [z_.format(_n(v(i), dp)) for i, _, z_, dp in parts]
+        en.append((en_bits[0][0].upper() + en_bits[0][1:] if en_bits else "") + (", " if len(en_bits) > 1 else "")
+                  + ", ".join(en_bits[1:]) + ".")
+        zh.append("，".join(zh_bits) + "。")
     if fomc:
         sep_en = " (with projections)" if fomc["sep"] else ""
         sep_zh = "（含经济预测）" if fomc["sep"] else ""

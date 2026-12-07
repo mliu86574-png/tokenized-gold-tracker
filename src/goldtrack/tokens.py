@@ -84,9 +84,66 @@ def ounces_by_token(history: pd.DataFrame, units: dict[str, str]) -> pd.DataFram
     return wide.sort_index()
 
 
-def net_issuance(oz: pd.DataFrame, price_oz: float | None) -> tuple[list[dict], pd.DataFrame]:
+def drop_supply_spikes(history: pd.DataFrame, jump: float = 0.05,
+                       window_days: int = 31, keep_share: float = 0.25) -> tuple[pd.DataFrame, list[dict]]:
+    """Blank the market cap on days when a token's implied supply jumps and then returns.
+
+    CoinGecko sometimes swaps total supply in for circulating supply for a few days (XAU₮ in
+    early February 2026: +193k oz, gone five days later). When ounces move more than `jump` and
+    then give back at least three quarters of that move inside `window_days`, the days in between
+    are a source error, not mints followed by redemptions. Prices are kept; only `market_cap_usd`
+    is blanked, and the level the series settles at afterwards is kept.
+    """
+    if history is None or history.empty:
+        return history, []
+    h = history.copy()
+    dates = pd.to_datetime(h["date"])
+    removed = []
+    for sym in h["symbol"].unique():
+        m = (h["symbol"] == sym) & h["market_cap_usd"].notna() & (h["price_usd"] > 0)
+        oz = (h.loc[m, "market_cap_usd"] / h.loc[m, "price_usd"]).to_numpy()
+        ds = dates[m].to_numpy()
+        ix = h.index[m].to_numpy()
+        i = 1
+        while i < len(oz):
+            before = oz[i - 1]
+            if before > 0 and abs(oz[i] / before - 1) > jump:
+                end = None
+                for j in range(i + 1, len(oz)):
+                    if (ds[j] - ds[i]) > np.timedelta64(window_days, "D"):
+                        break
+                    if (oz[j] - before) / (oz[i] - before) <= keep_share:
+                        end = j
+                        break
+                if end is not None:
+                    h.loc[ix[i:end], "market_cap_usd"] = np.nan
+                    removed.append({"symbol": sym, "from": str(pd.Timestamp(ds[i]).date()),
+                                    "to": str(pd.Timestamp(ds[end - 1]).date()),
+                                    "change": float(oz[i] - before)})
+                    i = end + 1
+                    continue
+            i += 1
+    return h, removed
+
+
+def _last_step(s: pd.Series) -> tuple[str | None, float | None]:
+    """Date and size of the most recent change in a step-wise supply series."""
+    d = s.diff()
+    d = d[d.abs() > 1e-6]
+    if d.empty:
+        return None, None
+    return str(d.index[-1].date()), float(d.iloc[-1])
+
+
+def net_issuance(oz: pd.DataFrame, price_oz: float | None,
+                 reported: frozenset[str] | set[str] = frozenset()) -> tuple[list[dict], pd.DataFrame]:
     """7- and 30-day change in ounces per token (mint minus redeem), valued at today's price,
-    plus weekly net issuance in USD millions for the chart."""
+    plus weekly net issuance in USD millions for the chart.
+
+    Tokens in `reported` publish their circulating supply irregularly (the issuer updates it in
+    batches, the data source follows), so a 7- or 30-day change says when the figure was
+    revised rather than when tokens were minted. For them the row gives the date and size of
+    the latest revision instead, and they are left out of the weekly chart."""
     if oz.empty:
         return [], pd.DataFrame()
     rows = []
@@ -95,6 +152,12 @@ def net_issuance(oz: pd.DataFrame, price_oz: float | None) -> tuple[list[dict], 
         if len(s) < 8:
             continue
         last = float(s.iloc[-1])
+        if sym in reported:
+            when, size = _last_step(s)
+            rows.append({"symbol": sym, "oz": last, "d7_oz": None, "d30_oz": None, "stale": False, "jump": False,
+                         "reported": True, "last_change": when, "last_change_oz": size,
+                         "d7_pct": None, "d30_pct": None, "d7_usd": None, "d30_usd": None})
+            continue
 
         def ago(days):
             past = s[s.index <= s.index[-1] - pd.Timedelta(days=days)]
@@ -115,7 +178,7 @@ def net_issuance(oz: pd.DataFrame, price_oz: float | None) -> tuple[list[dict], 
     weekly = wk.diff()
     weekly = weekly.mask((weekly / wk.shift(1)).abs() > 0.15).iloc[1:]  # supply revisions, not flows
     for r_ in rows:
-        if r_["stale"] and r_["symbol"] in weekly:
+        if (r_["stale"] or r_.get("reported")) and r_["symbol"] in weekly:
             weekly = weekly.drop(columns=r_["symbol"])
     if price_oz:
         weekly = weekly * price_oz / 1e6

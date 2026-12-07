@@ -164,3 +164,29 @@ def test_token_cache_fills_rate_limited_calls(tmp_path):
     assert st["category tokenized-gold"]["ok"] and "cached 2026-10-28" in st["category tokenized-gold"]["source"]
     assert st["tickers XAUT"]["ok"] and "cached" in st["tickers XAUT"]["source"]
     assert "Market league table" in (tmp_path / "docs" / "index.html").read_text()
+
+
+def test_supply_spike_is_blanked_and_real_step_kept():
+    idx = pd.date_range("2026-01-20", periods=40, freq="D")
+    oz = np.full(40, 5.2e5)
+    oz[12:17] += 1.93e5          # source shows total supply for five days, then goes back
+    oz[30:] += 3e4               # a real mint that stays
+    price = np.linspace(4000, 4400, 40)
+    h = pd.DataFrame({"date": idx.date, "symbol": "AAA", "price_usd": price, "market_cap_usd": price * oz})
+    clean, removed = tk.drop_supply_spikes(h)
+    assert len(removed) == 1 and removed[0]["from"] == str(idx[12].date()) and removed[0]["to"] == str(idx[16].date())
+    assert clean["market_cap_usd"].isna().sum() == 5
+    assert clean["price_usd"].notna().all()
+    after = tk.ounces_by_token(clean, {"AAA": "oz"})["AAA"]
+    assert after.iloc[-1] == pytest.approx(5.5e5)
+
+
+def test_reported_supply_shows_last_revision_not_flows():
+    idx = pd.date_range("2026-08-01", periods=60, freq="D")
+    oz = np.where(np.arange(60) < 45, 6.1e5, 8.1e5)   # one batch revision on day 45
+    h = pd.DataFrame({"date": idx.date, "symbol": "AAA", "price_usd": 4000.0, "market_cap_usd": 4000.0 * oz})
+    rows, weekly = tk.net_issuance(tk.ounces_by_token(h, {"AAA": "oz"}), OZ, {"AAA"})
+    r = rows[0]
+    assert r["reported"] and r["d30_oz"] is None and r["d30_usd"] is None
+    assert r["last_change"] == str(idx[45].date()) and r["last_change_oz"] == pytest.approx(2e5)
+    assert "AAA" not in weekly

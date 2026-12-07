@@ -169,3 +169,21 @@ def test_host_breaker_skips_after_repeated_failures(monkeypatch):
         sources._get_text("https://blocked.example/b")
     assert len(calls) == n  # no further network attempts
     sources._FAILS.clear()
+
+
+def test_risk_factor_falls_back_to_vix_alone():
+    idx = pd.date_range("2025-01-01", periods=400, freq="D")
+    gold = pd.Series(np.linspace(2600, 3000, 400), index=idx)
+    vix = pd.Series(np.r_[np.full(390, 14.0), np.full(10, 27.0)], index=idx)
+    read, sig = macro.factor_frame(gold, {"VIXCLS": vix}, {}, None, None)
+    sc = macro.scorecard(read, sig)
+    risk = next(f for f in sc["factors"] if f["key"] == "risk")
+    assert risk["signal"] == 1.0 and risk["reading"] == pytest.approx(27.0) and risk.get("vix_only")
+    assert "VIX" in narrative.factor_reading(risk, {})[0]
+
+
+def test_macro_summary_leaves_out_missing_series():
+    rows = {"DGS10": {"last": 5.08, "change": 0.13}, "DFII10": {"last": 2.95, "change": 0.0},
+            "T10YIE": {"last": 2.13, "change": 0.0}, "CPIAUCSL": {"last": 4.1, "change": 0.0}}
+    en, zh = narrative.macro_summary(rows, None)
+    assert "n/a" not in en and "n/a" not in zh and "PCE" not in en and "CPI 同比 4.1%" in zh

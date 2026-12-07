@@ -60,6 +60,9 @@ def build(root: Path = ROOT,
         except Exception as err:
             _warn(f"history unavailable for {t['symbol']}: {err}")
     history = transform.history_table(histories)
+    history, spikes = tk.drop_supply_spikes(history)
+    for sp_ in spikes:
+        _warn(f"supply spike dropped: {sp_['symbol']} {sp_['from']}..{sp_['to']} ({sp_['change']:+,.0f})")
     record("CoinGecko", "history", bool(histories),
            str(history["date"].max()) if not history.empty else None)
     a, b = cfg.get("spread_pair", order[:2])
@@ -215,10 +218,14 @@ def build(root: Path = ROOT,
             gold = pd.Series(dtype="float64")
     ounces = macro.token_ounces(history)
     units = {t["symbol"]: t.get("unit", "oz") for t in tokens}
+    # tokens whose issuer revises circulating supply in batches: no daily flow can be read from them
+    reported = frozenset(t["symbol"] for t in tokens if t.get("supply") == "reported")
+    flow_syms = tuple(s_ for s_ in ("XAUT", "PAXG") if s_ not in reported)
+    flow_oz = macro.token_ounces(history, flow_syms) if flow_syms else pd.Series(dtype="float64")
     league, league_sum = tk.league_table(extras.get("category"), cfg.get("exclude_from_totals", {}),
                                          cfg.get("min_mcap_usd", 1e6))
     ref_oz = league_sum.get("ref_price") or (float(gold.iloc[-1]) if len(gold) else None)
-    flows, weekly = tk.net_issuance(tk.ounces_by_token(history, units), ref_oz)
+    flows, weekly = tk.net_issuance(tk.ounces_by_token(history, units), ref_oz, reported)
     venue_sum, venue_top = tk.venue_tables(extras.get("tickers") or {})
     defi_top, defi_proj, defi_stats = tk.defi_pools(extras.get("pools"), extras.get("lend"),
                                                     cfg.get("defi_symbols", [t["symbol"] for t in tokens]))
@@ -229,7 +236,7 @@ def build(root: Path = ROOT,
     risk = tk.risk_table(history, units, gold, markets.get("btc"), gold_indep,
                          btc_lag_days=0 if btc_src.startswith("CoinGecko") else 1)
     if not gold.empty:
-        read, sig = macro.factor_frame(gold, fred, markets, cot.get("gold"), ounces)
+        read, sig = macro.factor_frame(gold, fred, markets, cot.get("gold"), flow_oz)
     else:
         read, sig = pd.DataFrame(), pd.DataFrame()
     sc = macro.scorecard(read, sig)

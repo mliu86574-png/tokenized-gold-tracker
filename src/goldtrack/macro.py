@@ -276,8 +276,8 @@ FACTORS = [
      "rule_en": "Managed-money net long (% of open interest) vs its 3-year range: ≤ 20th percentile supportive, ≥ 80th crowded",
      "rule_zh": "管理基金净多头占持仓比例在 3 年区间的分位：≤20% 利好（仓位轻），≥80% 利空（拥挤）"},
     {"key": "onchain", "en": "Tokenized gold demand", "zh": "链上黄金需求",
-     "rule_en": "XAU₮ + PAXG ounces outstanding, 30-day change: ≥ +2% supportive, ≤ −2% headwind",
-     "rule_zh": "XAU₮ + PAXG 流通盎司数 30 天变动：增加 ≥2% 利好，减少 ≥2% 利空"},
+     "rule_en": "PAXG ounces outstanding, 30-day change: ≥ +2% supportive, ≤ −2% headwind (XAU₮ is left out: its issuer revises circulating supply in batches, so it shows no daily flow)",
+     "rule_zh": "PAXG 流通盎司数 30 天变动：增加 ≥2% 利好，减少 ≥2% 利空（XAU₮ 的流通量由发行方不定期批量更新，读不出日度流量，不纳入）"},
 ]
 
 
@@ -314,6 +314,8 @@ def factor_frame(gold: pd.Series, fred: dict[str, pd.Series], markets: dict[str,
     usd = fred.get("DTWEXBGS")
     if usd is None or usd.empty:
         usd = markets.get("dxy")
+        if usd is not None and not usd.empty:
+            read["usd_dxy"] = 1.0  # the rule text then names the index actually used
     if usd is not None and not usd.empty:
         put("usd", _chg(usd, pct=True), lambda r: r <= -1, lambda r: r >= 1)
     if "DGS2" in fred:
@@ -328,6 +330,12 @@ def factor_frame(gold: pd.Series, fred: dict[str, pd.Series], markets: dict[str,
         read["risk"] = hy
         read["risk_vix"] = vix
         sig["risk"] = _sig(hy, (hy >= 40) | (vix >= 25), (hy <= -40) & (vix <= 15))
+    elif "VIXCLS" in fred:  # the HY spread is published only on FRED, which refuses CI runners: VIX alone
+        vix = calendar_ffill(fred["VIXCLS"]).reindex(idx.union(fred["VIXCLS"].index)).ffill(limit=10).reindex(idx)
+        read["risk"] = vix
+        read["risk_vix"] = vix
+        read["risk_vix_only"] = 1.0
+        sig["risk"] = _sig(vix, vix >= 25, vix <= 15)
     g = calendar_ffill(gold)
     ma50 = calendar_ffill(gold.rolling(50).mean())
     ma200 = calendar_ffill(gold.rolling(200).mean())
@@ -375,6 +383,21 @@ def scorecard(read: pd.DataFrame, sig: pd.DataFrame) -> dict:
                         "extra": _f(read["risk_vix"].loc[last_i]) if k == "risk" and "risk_vix" in read else
                         (_f(read["trend_ma50"].loc[last_i]) if k == "trend" else None),
                         "asof": last_i.date().isoformat()})
+    if "usd_dxy" in read:
+        for f in factors:
+            if f["key"] == "usd":
+                f.update(rule_en="US dollar index (DXY), 30-day change: ≤ −1% supportive, ≥ +1% headwind (the Fed's broad "
+                                 "dollar index is published only on FRED, which this page's data runner cannot reach)",
+                         rule_zh="美元指数（DXY）30 天变动：下跌 ≥1% 利好，上涨 ≥1% 利空（美联储广义美元指数只在 FRED 发布，"
+                                 "本页的数据任务访问不到，以 DXY 代替）")
+    if "risk_vix_only" in read:
+        for f in factors:
+            if f["key"] == "risk" and f["signal"] is not None:
+                f.update(vix_only=True,
+                         rule_en="VIX ≥ 25 supportive (flight to safety), ≤ 15 headwind. The high-yield spread is published "
+                                 "only on FRED, which this page's data runner cannot reach, so VIX stands alone.",
+                         rule_zh="VIX ≥25 为利好（避险），≤15 为利空。高收益债利差只在 FRED 发布，本页的数据任务访问不到，"
+                                 "因此只看 VIX。")
     valid = [f for f in factors if f["signal"] is not None]
     score = sum(f["signal"] for f in valid)
     hist = pd.DataFrame({"score": sig.sum(axis=1, min_count=1), "n": sig.notna().sum(axis=1)})

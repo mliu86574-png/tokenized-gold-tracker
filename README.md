@@ -61,7 +61,7 @@ Each factor scores +1 when it is in a state that has historically supported gold
 | Price trend | Above both 50- and 200-day averages supportive; below both headwind |
 | Short-term stretch | 14-day RSI ≤ 30 supportive; ≥ 70 headwind |
 | Futures positioning | Managed-money net long as % of open interest vs its 3-year range: ≤ 20th percentile supportive, ≥ 80th headwind |
-| Tokenized gold demand | XAU₮ + PAXG ounces outstanding (market cap ÷ price), 30-day change: ≥ +2% supportive, ≤ −2% headwind |
+| Tokenized gold demand | PAXG ounces outstanding (market cap ÷ price), 30-day change: ≥ +2% supportive, ≤ −2% headwind. XAU₮ is left out: its circulating supply is revised by the issuer in batches, so it shows no daily flow |
 
 The rules are deliberately simple so that every reading can be checked by hand. The score is a summary of conditions, not a forecast. The dashboard also charts the score's daily history against the gold price.
 

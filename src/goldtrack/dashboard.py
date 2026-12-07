@@ -330,10 +330,15 @@ def render(ctx: dict) -> str:
 
     # net issuance
     def _fl(f, key, fn):
+        if f.get("reported"):
+            return f'<span class="na">{L("irregular", "不定期更新")}</span>'
         if f.get("stale"):
             return f'<span class="na">{L("not updated", "未更新")}</span>'
         return fn(f.get(key))
-    frows = [[f'<b>{html.escape(f["symbol"])}</b>' + (" †" if f.get("jump") else ""), num(f["oz"], 0),
+    rep_notes = [L(f"‡ {f['symbol']}: circulating supply is revised by its issuer in batches, so no 7- or 30-day flow is shown; latest revision {f['last_change']}, {f['last_change_oz']:+,.0f} oz.",
+                   f"‡ {f['symbol']}：流通量由发行方不定期批量更新，读不出 7 天或 30 天流量；最近一次更新 {f['last_change']}，{f['last_change_oz']:+,.0f} 盎司。")
+                 for f in flows if f.get("reported") and f.get("last_change")]
+    frows = [[f'<b>{html.escape(f["symbol"])}</b>' + (" †" if f.get("jump") else "") + (" ‡" if f.get("reported") else ""), num(f["oz"], 0),
               _fl(f, "d7_oz", lambda x: chg(x, 0)), _fl(f, "d7_pct", lambda x: pct(x, 2)),
               _fl(f, "d30_oz", lambda x: chg(x, 0)), _fl(f, "d30_pct", lambda x: pct(x, 2)),
               _fl(f, "d30_usd", musd)] for f in flows]
@@ -342,7 +347,8 @@ def render(ctx: dict) -> str:
                 + '<div class="grid2"><div>'
                 + _table([("Token", "代币"), ("Ounces", "盎司"), ("7D oz", "7天盎司"), ("7D", "7天"),
                           ("30D oz", "30天盎司"), ("30D", "30天"), ("30D USD", "30天美元")], frows)
-                + f'<div class="note">{L("Ounces outstanding = market cap ÷ price (grams converted), so price moves are stripped out and the change reflects tokens minted or redeemed. Valued at today’s per-ounce price. ‘Not updated’ means CoinGecko has not refreshed that token’s circulating supply over the period; † marks moves above 15%, which more often reflect a supply revision by the source than same-week flows.", "流通盎司 = 市值 ÷ 价格（克换算为盎司），剔除金价涨跌，变化即为铸造或赎回；美元金额按当前每盎司价格估算。“未更新”表示 CoinGecko 在该期间未更新此代币的流通量；† 表示变动超过 15%，多为数据源修订流通量，而非当周真实流入流出。")}</div></div>'
+                + f'<div class="note">{L("Ounces outstanding = market cap ÷ price (grams converted), so price moves are stripped out and the change reflects tokens minted or redeemed. Valued at today’s per-ounce price. ‘Not updated’ means CoinGecko has not refreshed that token’s circulating supply over the period; † marks moves above 15%, which more often reflect a supply revision by the source than same-week flows.", "流通盎司 = 市值 ÷ 价格（克换算为盎司），剔除金价涨跌，变化即为铸造或赎回；美元金额按当前每盎司价格估算。“未更新”表示 CoinGecko 在该期间未更新此代币的流通量；† 表示变动超过 15%，多为数据源修订流通量，而非当周真实流入流出。")}</div>'
+                + "".join(f'<div class="note">{n}</div>' for n in rep_notes) + '</div>'
                 + _chart("c_tokflow", "Weekly net issuance by token", "各代币每周净发行", "USD millions; the latest bar is week to date. Weeks where a token’s supply moved more than 15% are left out as likely source revisions.", "百万美元；最后一根为本周至今。单周流通量变动超过 15% 的周视为数据源修订，不予显示。")
                 + '</div>')
 
