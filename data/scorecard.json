@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-06 09:01",
+  "date": "2026-12-07 03:16",
   "score": -5,
-  "factors_used": 8,
+  "factors_used": 9,
   "stance": "cautious",
   "factors": [
     {
@@ -13,7 +13,7 @@
     {
       "key": "usd",
       "signal": -1.0,
-      "reading": 3.900013864085139,
+      "reading": 3.9000138640851167,
       "asof": "2026-12-04"
     },
     {
@@ -30,9 +30,9 @@
     },
     {
       "key": "risk",
-      "signal": null,
-      "reading": null,
-      "asof": null
+      "signal": 0.0,
+      "reading": 21.67,
+      "asof": "2026-12-04"
     },
     {
       "key": "trend",
@@ -55,7 +55,7 @@
     {
       "key": "onchain",
       "signal": 0.0,
-      "reading": 0.0008787372327789811,
+      "reading": 0.002468019696766355,
       "asof": "2026-12-04"
     }
   ]
