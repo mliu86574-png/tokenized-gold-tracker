@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13 14:35",
+  "updated": "2026-12-14 15:50",
   "sources": [
     {
       "source": "CoinGecko",
@@ -11,7 +11,7 @@
       "source": "CoinGecko",
       "item": "history",
       "ok": true,
-      "last": "2026-12-13"
+      "last": "2026-12-14"
     },
     {
       "source": "DefiLlama",
@@ -131,49 +131,49 @@
       "source": "ECB reference rates (ICE formula)",
       "item": "DX-Y.NYB",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ECB reference rates",
       "item": "EURUSD=X",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ECB reference rates",
       "item": "JPY=X",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ECB reference rates",
       "item": "GBPUSD=X",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ECB reference rates",
       "item": "AUDUSD=X",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ECB reference rates",
       "item": "CHF=X",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ECB reference rates",
       "item": "CNY=X",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ECB reference rates",
       "item": "HKD=X",
       "ok": true,
-      "last": "2026-12-11"
+      "last": "2026-12-14"
     },
     {
       "source": "ETF proxy SPY (Nasdaq)",
@@ -185,7 +185,7 @@
       "source": "CoinGecko",
       "item": "BTC-USD",
       "ok": true,
-      "last": "2026-12-13"
+      "last": "2026-12-14"
     },
     {
       "source": "US Treasury",
@@ -221,13 +221,13 @@
       "source": "New York Fed",
       "item": "DFEDTARU",
       "ok": true,
-      "last": "2026-12-10"
+      "last": "2026-12-11"
     },
     {
       "source": "New York Fed",
       "item": "SOFR",
       "ok": true,
-      "last": "2026-12-10"
+      "last": "2026-12-11"
     },
     {
       "source": "FRED",

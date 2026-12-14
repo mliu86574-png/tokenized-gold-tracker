@@ -27,12 +27,12 @@ A daily, fully automated dashboard that puts gold in its macro context: a transp
 
 | Token | Market cap | Share | Price (USD) | 24h volume | 30d price change |
 |---|---:|---:|---:|---:|---:|
-| XAUT (Tether Gold) | $3.00bn | 59.8% | 3,707.53 | $59.35m | -4.37% |
-| PAXG (PAX Gold) | $1.62bn | 32.3% | 3,705.45 | $25.36m | -4.40% |
-| KAU (Kinesis Gold) | $328.34m | 6.5% | 121.54 | $0.00m | -2.69% |
-| XAUm (Matrixdock Gold) | $64.74m | 1.3% | 3,729.15 | $0.44m | -4.11% |
+| XAUT (Tether Gold) | $2.96bn | 59.9% | 3,659.73 | $117.18m | -5.10% |
+| PAXG (PAX Gold) | $1.60bn | 32.3% | 3,656.20 | $101.84m | -5.24% |
+| KAU (Kinesis Gold) | $322.60m | 6.5% | 119.42 | $0.04m | -4.44% |
+| XAUm (Matrixdock Gold) | $63.80m | 1.3% | 3,675.25 | $0.48m | -4.95% |
 
-_Last updated 2026-12-13 14:35 (UTC). Source: CoinGecko, DefiLlama._
+_Last updated 2026-12-14 15:50 (UTC). Source: CoinGecko, DefiLlama._
 <!-- SNAPSHOT:END -->
 
 ## What the page shows
