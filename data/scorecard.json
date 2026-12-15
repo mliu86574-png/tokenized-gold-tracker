@@ -1,62 +1,62 @@
 {
-  "date": "2026-12-14 15:50",
-  "score": -4,
+  "date": "2026-12-15 20:28",
+  "score": -2,
   "factors_used": 9,
-  "stance": "cautious",
+  "stance": "neutral",
   "factors": [
     {
       "key": "real_yield",
-      "signal": 0.0,
-      "reading": 1.000000000000023,
-      "asof": "2026-12-11"
+      "signal": 1.0,
+      "reading": -13.000000000000034,
+      "asof": "2026-12-14"
     },
     {
       "key": "usd",
       "signal": -1.0,
-      "reading": 2.5268786976408997,
-      "asof": "2026-12-11"
+      "reading": 2.485201392645986,
+      "asof": "2026-12-14"
     },
     {
       "key": "policy",
-      "signal": 0.0,
-      "reading": 0.9999999999999787,
-      "asof": "2026-12-11"
+      "signal": 1.0,
+      "reading": -16.000000000000014,
+      "asof": "2026-12-14"
     },
     {
       "key": "inflation",
       "signal": -1.0,
-      "reading": -11.000000000000076,
-      "asof": "2026-12-11"
+      "reading": -15.99999999999997,
+      "asof": "2026-12-14"
     },
     {
       "key": "risk",
       "signal": 0.0,
-      "reading": 23.25,
-      "asof": "2026-12-11"
+      "reading": 24.61,
+      "asof": "2026-12-14"
     },
     {
       "key": "trend",
       "signal": -1.0,
-      "reading": -14.150570160981225,
-      "asof": "2026-12-11"
+      "reading": -15.360260259123393,
+      "asof": "2026-12-14"
     },
     {
       "key": "stretch",
       "signal": 0.0,
-      "reading": 45.33405117410506,
-      "asof": "2026-12-11"
+      "reading": 42.126187546350906,
+      "asof": "2026-12-14"
     },
     {
       "key": "positioning",
       "signal": 0.0,
       "reading": 44.230769230769226,
-      "asof": "2026-12-11"
+      "asof": "2026-12-14"
     },
     {
       "key": "onchain",
       "signal": -1.0,
-      "reading": -2.314838384919138,
-      "asof": "2026-12-11"
+      "reading": -2.2994333073962925,
+      "asof": "2026-12-14"
     }
   ]
 }
