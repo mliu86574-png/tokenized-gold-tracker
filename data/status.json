@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19 06:28",
+  "updated": "2026-12-20 06:36",
   "sources": [
     {
       "source": "CoinGecko",
@@ -11,7 +11,7 @@
       "source": "CoinGecko",
       "item": "history",
       "ok": true,
-      "last": "2026-12-19"
+      "last": "2026-12-20"
     },
     {
       "source": "DefiLlama",
@@ -185,7 +185,7 @@
       "source": "CoinGecko",
       "item": "BTC-USD",
       "ok": true,
-      "last": "2026-12-19"
+      "last": "2026-12-20"
     },
     {
       "source": "US Treasury",
@@ -305,7 +305,7 @@
       "source": "CoinGecko (fallback)",
       "item": "gold price via XAUT",
       "ok": true,
-      "last": "2026-12-19"
+      "last": "2026-12-20"
     }
   ]
 }
