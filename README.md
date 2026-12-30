@@ -9,13 +9,13 @@ A daily, fully automated dashboard that puts gold in its macro context: a transp
 ## Latest reading
 
 <!-- SNAPSHOT:START -->
-**Gold scorecard: Cautious (-4 from 9 factors).** Gold last 3,605.15 USD/oz, -1.24% over one month.
+**Gold scorecard: Cautious (-5 from 9 factors).** Gold last 3,551.94 USD/oz, -3.53% over one month.
 
 ![Scorecard](docs/img/scorecard.png)
 
 | Factor | Signal |
 |---|---|
-| US real yields | ● neutral |
+| US real yields | ▼ headwind |
 | US dollar | ▼ headwind |
 | Fed policy expectations | ▼ headwind |
 | Inflation expectations | ● neutral |
@@ -27,12 +27,12 @@ A daily, fully automated dashboard that puts gold in its macro context: a transp
 
 | Token | Market cap | Share | Price (USD) | 24h volume | 30d price change |
 |---|---:|---:|---:|---:|---:|
-| XAUT (Tether Gold) | $2.92bn | 60.1% | 3,605.00 | $90.14m | -1.41% |
-| PAXG (PAX Gold) | $1.56bn | 32.1% | 3,597.68 | $63.85m | -1.57% |
-| KAU (Kinesis Gold) | $313.81m | 6.5% | 116.16 | $0.02m | -2.97% |
-| XAUm (Matrixdock Gold) | $62.83m | 1.3% | 3,619.19 | $0.19m | -1.02% |
+| XAUT (Tether Gold) | $2.87bn | 60.1% | 3,551.60 | $114.54m | -2.54% |
+| PAXG (PAX Gold) | $1.53bn | 32.1% | 3,543.06 | $54.55m | -2.79% |
+| KAU (Kinesis Gold) | $309.45m | 6.5% | 114.55 | $0.04m | -2.99% |
+| XAUm (Matrixdock Gold) | $61.82m | 1.3% | 3,561.13 | $0.16m | -2.37% |
 
-_Last updated 2026-12-29 08:32 (UTC). Source: CoinGecko, DefiLlama._
+_Last updated 2026-12-30 08:06 (UTC). Source: CoinGecko, DefiLlama._
 <!-- SNAPSHOT:END -->
 
 ## What the page shows
